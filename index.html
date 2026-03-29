@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midland Junior School</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Poppins', sans-serif; background:#0f172a; color:#e2e8f0; }
+.navbar { display:flex; justify-content:space-between; padding:20px 50px; background:#020617; }
+.logo { font-weight:700; color:#facc15; }
+.nav-links a { margin-left:20px; text-decoration:none; color:#94a3b8; }
+.nav-links a:hover { color:white; }
+.hero { text-align:center; padding:100px 20px; }
+.hero h1 { font-size:42px; margin-bottom:15px; }
+.hero p { color:#94a3b8; margin-bottom:40px; }
+.roles { display:flex; justify-content:center; gap:20px; flex-wrap:wrap; }
+.role-btn { padding:14px 24px; border-radius:10px; font-weight:600; text-decoration:none; transition:0.3s; min-width:160px; cursor:pointer; }
+.admin { background:#ef4444; color:white; }
+.teacher { background:#3b82f6; color:white; }
+.guest { background:#22c55e; color:white; }
+.role-btn:hover { transform:translateY(-3px); opacity:0.9; }
+
+.modal { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); display:none; justify-content:center; align-items:center; }
+.modal-content { background:#1e293b; padding:30px; border-radius:12px; text-align:center; max-width:400px; width:90%; }
+
+input { padding:10px; width:90%; margin-bottom:10px; display:block; margin-left:auto; margin-right:auto; }
+button { padding:10px 20px; background:#1e3a8a; color:white; border:none; cursor:pointer; margin-top:10px; }
+button:hover { background:#2563eb; }
+
+.footer { text-align:center; padding:20px; background:#020617; margin-top:40px; }
+
+.dashboard { display:none; padding:40px; text-align:center; }
+.dashboard h2 { margin-bottom:20px; }
+.class-table { width:90%; margin:20px auto; border-collapse:collapse; }
+.class-table th, .class-table td { border:1px solid #94a3b8; padding:8px; text-align:center; }
+.class-table th { background:#1e293b; color:#facc15; }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="logo">Midland Junior School</div>
+  <div class="nav-links">
+    <a href="#" onclick="goHome()">Home</a>
+  </div>
+</div>
+
+<div class="hero" id="home-page">
+  <h1>Marks Management System</h1>
+  <p>Select your role to continue</p>
+  <div class="roles">
+    <div class="role-btn admin" onclick="chooseAccount('admin')">Admin</div>
+    <div class="role-btn teacher" onclick="chooseAccount('teacher')">Teacher</div>
+    <div class="role-btn guest" onclick="chooseAccount('guest')">Guest</div>
+  </div>
+</div>
+
+<div class="dashboard" id="dashboard">
+  <h2 id="dashboard-title"></h2>
+  <div id="dashboard-content"></div>
+</div>
+
+<div class="footer">© 2026 Midland Junior School - Uganda</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content" id="modal-content">
+    <h2 id="modal-title"></h2>
+    <div id="modal-body"></div>
+    <button onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+let users = [];
+let approvedUsers = [];
+const superAdmin = { username: "wilson@123", password: "wilson" };
+let currentRole = "";
+
+// Sample marks data (simulate database)
+let marksDB = [
+  {student:'Alice', classTeaching:'1A', subject:'Math', marks:85},
+  {student:'Bob', classTeaching:'1A', subject:'English', marks:90},
+  {student:'Charlie', classTeaching:'1B', subject:'Math', marks:75},
+  {student:'David', classTeaching:'1B', subject:'English', marks:80},
+];
+
+function chooseAccount(role){
+  currentRole = role;
+  const modal = document.getElementById('modal');
+  modal.style.display = 'flex';
+  document.getElementById('modal-title').innerText = role.toUpperCase();
+  document.getElementById('modal-body').innerHTML = `
+    <p>Do you have an account?</p>
+    <button onclick="showLogin('${role}')">Yes, I have an account</button>
+    <button onclick="showSignup('${role}')">No, I want to signup</button>
+  `;
+}
+
+function showLogin(role){
+  document.getElementById('modal-title').innerText = `${role.toUpperCase()} Login`;
+  document.getElementById('modal-body').innerHTML = `
+    <input placeholder="Username" id="login-username"><br>
+    <input type="password" placeholder="Password" id="login-password"><br>
+    <button onclick="login('${role}')">Login</button>
+  `;
+}
+
+function showSignup(role){
+  document.getElementById('modal-title').innerText = `${role.toUpperCase()} Signup`;
+  let fields = '';
+  if(role==='teacher' || role==='admin'){
+    fields = `
+      <input placeholder="Full Name" id="signup-fullname"><br>
+      <input placeholder="Phone Number" id="signup-phone"><br>
+      <input placeholder="Class Teaching" id="signup-class"><br>
+      <input placeholder="Username" id="signup-username"><br>
+      <input type="password" placeholder="Password" id="signup-password"><br>
+    `;
+  } else {
+    fields = `
+      <input placeholder="Username" id="signup-username"><br>
+      <input type="password" placeholder="Password" id="signup-password"><br>
+    `;
+  }
+  document.getElementById('modal-body').innerHTML = `${fields}<button onclick="signup('${role}')">Submit Signup</button>`;
+}
+
+function signup(role){
+  let newUser = {role, approved:false};
+  if(role==='teacher'||role==='admin'){
+    newUser.fullname = document.getElementById('signup-fullname').value;
+    newUser.phone = document.getElementById('signup-phone').value;
+    newUser.classTeaching = document.getElementById('signup-class').value;
+    newUser.username = document.getElementById('signup-username').value;
+    newUser.password = document.getElementById('signup-password').value;
+    if(!newUser.fullname||!newUser.phone||!newUser.classTeaching||!newUser.username||!newUser.password){alert("Fill all fields");return;}
+  } else { newUser.username=document.getElementById('signup-username').value; newUser.password=document.getElementById('signup-password').value;
+    if(!newUser.username||!newUser.password){alert("Fill all fields");return;}
+  }
+
+  let info='';
+  if(newUser.fullname) info+=`Full Name: ${newUser.fullname}\n`;
+  if(newUser.phone) info+=`Phone: ${newUser.phone}\n`;
+  if(newUser.classTeaching) info+=`Class: ${newUser.classTeaching}\n`;
+  info+=`Username: ${newUser.username}\nRole: ${newUser.role}`;
+  if(confirm("Your signup info:\n\n"+info+"\n\nPress OK to submit and await Super Admin approval")){
+    users.push(newUser);
+    alert("Info submitted! Awaiting approval.");
+    closeModal(); goHome();
+  }
+}
+
+function login(role){
+  const username=document.getElementById('login-username').value;
+  const password=document.getElementById('login-password').value;
+  if(username===superAdmin.username&&password===superAdmin.password){showApprovalPanel(); return;}
+
+  const user=approvedUsers.find(u=>u.username===username&&u.role===role&&u.password===password);
+  if(user){ closeModal(); showDashboard(user); } else alert("Login failed!");
+}
+
+function showDashboard(user){
+  document.getElementById('home-page').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  document.getElementById('dashboard-title').innerText=`${user.role.toUpperCase()} Dashboard`;
+
+  let content=`<p>Welcome, ${user.fullname||user.username}</p>`;
+  if(user.role==='teacher'){
+    content+=`<p>Class: ${user.classTeaching}</p>`;
+    content+=renderMarks(user.classTeaching);
+  } else if(user.role==='admin'){
+    content+=`<p>All classes overview:</p>`;
+    content+=renderMarks(); // show all marks
+    content+=`<br><button onclick="downloadCSV()">Download Marks CSV</button>`;
+  } else if(user.role==='guest'){
+    content+=`<p>Guest view: general info only</p>`;
+  }
+  document.getElementById('dashboard-content').innerHTML=content;
+}
+
+// Render marks table, optionally filtered by class
+function renderMarks(classFilter){
+  let filtered = classFilter? marksDB.filter(m=>m.classTeaching===classFilter):marksDB;
+  if(filtered.length===0) return "<p>No marks available</p>";
+  let html='<table class="class-table"><tr><th>Student</th><th>Class</th><th>Subject</th><th>Marks</th></tr>';
+  filtered.forEach(m=>{html+=`<tr><td>${m.student}</td><td>${m.classTeaching}</td><td>${m.subject}</td><td>${m.marks}</td></tr>`;});
+  html+='</table>';
+  return html;
+}
+
+// Super Admin approval
+function showApprovalPanel(){
+  const modal=document.getElementById('modal');
+  modal.style.display='flex';
+  document.getElementById('modal-title').innerText="Super Admin - Approve Users";
+  let html="";
+  users.forEach((u,i)=>{ if(!u.approved){
+    html+=`<p>${u.role.toUpperCase()} : ${u.fullname||u.username} <button onclick="approveUser(${i})">Approve</button></p>`;
+  }});
+  if(!html) html="<p>No users to approve</p>";
+  document.getElementById('modal-body').innerHTML=html;
+}
+
+function approveUser(index){ users[index].approved=true; approvedUsers.push(users[index]); alert(`${users[index].fullname||users[index].username} approved!`); showApprovalPanel(); }
+
+function downloadCSV(){
+  let csv="Student,Class,Subject,Marks\n";
+  marksDB.forEach(m=>{csv+=`${m.student},${m.classTeaching},${m.subject},${m.marks}\n`;});
+  let blob=new Blob([csv],{type:'text/csv'});
+  let url=URL.createObjectURL(blob);
+  let a=document.createElement('a'); a.href=url; a.download="marks.csv"; a.click(); URL.revokeObjectURL(url);
+}
+
+function closeModal(){ document.getElementById('modal').style.display='none'; }
+function goHome(){ document.getElementById('home-page').style.display='block'; document.getElementById('dashboard').style.display='none'; }
+</script>
+</body>
+</html>

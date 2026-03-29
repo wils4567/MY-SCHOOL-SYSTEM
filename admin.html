@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+
+<style>
+/* ===== Body Styling ===== */
+body {
+  margin: 0; /* Remove default margin */
+  font-family: Arial, sans-serif; /* Set font for entire page */
+  background: #f4f6f8; /* Light grey background */
+}
+
+/* ===== Sidebar Styling ===== */
+.sidebar {
+  width: 250px; /* Fixed sidebar width */
+  height: 100vh; /* Full height */
+  background: #1e3a8a; /* Dark blue */
+  color: white; 
+  position: fixed; /* Sidebar stays fixed */
+  padding-top: 20px;
+}
+
+/* Sidebar title */
+.sidebar h2 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+/* Sidebar menu list */
+.sidebar ul {
+  list-style: none; /* Remove bullets */
+  padding: 0;
+}
+
+/* Sidebar list items */
+.sidebar ul li {
+  padding: 15px;
+  cursor: pointer; /* Show pointer on hover */
+}
+
+/* Hover effect */
+.sidebar ul li:hover {
+  background: #2563eb; /* Lighter blue on hover */
+}
+
+/* ===== Main Content Area ===== */
+.content {
+  margin-left: 250px; /* Space for sidebar */
+  padding: 20px;
+}
+
+/* Page header inside content */
+.header {
+  background: white;
+  padding: 15px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1); /* Small shadow for style */
+}
+
+/* Dashboard cards container */
+.cards {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap; /* Wrap cards on small screens */
+}
+
+/* Individual card styling */
+.card {
+  background: white;
+  padding: 20px;
+  width: 200px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+/* Input fields for forms */
+input {
+  padding: 10px;
+  width: 250px;
+  margin-bottom: 10px;
+  display: block; /* Each input on its own line */
+}
+
+/* Buttons styling */
+button {
+  padding: 10px 20px;
+  background: #1e3a8a;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2563eb; /* Hover effect */
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ===== Sidebar ===== -->
+<div class="sidebar">
+  <h2>Admin Panel</h2>
+  <ul>
+    <!-- Each menu item calls show() with the section name -->
+    <li onclick="show('dashboard')">Dashboard</li>
+    <li onclick="show('teachers')">Add Teachers</li>
+    <li onclick="show('students')">Add Students</li>
+    <li onclick="show('classes')">Manage Classes</li>
+    <li onclick="show('marks')">Enter Marks</li>
+    <li onclick="show('analysis')">Marks Analysis</li>
+    <li onclick="show('reports')">Reports</li>
+    <li onclick="show('settings')">Settings</li>
+    <li onclick="logout()">Logout</li>
+  </ul>
+</div>
+
+<!-- ===== Main Content ===== -->
+<div class="content">
+
+  <div class="header">
+    <h2>Admin Dashboard</h2>
+  </div>
+
+  <!-- main-content is dynamic; content changes when menu clicked -->
+  <div id="main-content">
+    <p>Welcome, Admin! Select a feature from the sidebar.</p>
+  </div>
+
+</div>
+
+<!-- ===== JavaScript for Dynamic Dashboard ===== -->
+<script>
+// Function to show different sections in main-content
+function show(section) {
+
+  let content = document.getElementById("main-content");
+
+  // ===== Dashboard Overview =====
+  if(section === "dashboard"){
+    content.innerHTML = `
+      <h2>Dashboard Overview</h2>
+      <div class="cards">
+        <div class="card"><h3>Teachers</h3><p>Manage teachers</p></div>
+        <div class="card"><h3>Students</h3><p>Manage students</p></div>
+        <div class="card"><h3>Marks</h3><p>Marks system</p></div>
+        <div class="card"><h3>Reports</h3><p>Report cards</p></div>
+      </div>
+    `;
+  }
+
+  // ===== Add Teachers =====
+  else if(section === "teachers"){
+    content.innerHTML = `
+      <h2>Add Teachers</h2>
+      <!-- Input fields for teacher details -->
+      <input placeholder="Teacher Name">
+      <input placeholder="Subject">
+      <input placeholder="Phone">
+      <button>Add Teacher</button>
+    `;
+  }
+
+  // ===== Add Students =====
+  else if(section === "students"){
+    content.innerHTML = `
+      <h2>Add Students</h2>
+      <input placeholder="Student Name">
+      <input placeholder="Class">
+      <input placeholder="Gender">
+      <button>Add Student</button>
+    `;
+  }
+
+  // ===== Manage Classes =====
+  else if(section === "classes"){
+    content.innerHTML = `
+      <h2>Manage Classes</h2>
+      <input placeholder="Class Name">
+      <button>Add Class</button>
+    `;
+  }
+
+  // ===== Enter Marks =====
+  else if(section === "marks"){
+    content.innerHTML = `
+      <h2>Enter Marks</h2>
+      <input placeholder="Student Name">
+      <input placeholder="Subject">
+      <input placeholder="Marks">
+      <button>Save Marks</button>
+    `;
+  }
+
+  // ===== Marks Analysis =====
+  else if(section === "analysis"){
+    content.innerHTML = `
+      <h2>Marks Analysis</h2>
+      <p>Performance charts will appear here.</p>
+    `;
+  }
+
+  // ===== Reports =====
+  else if(section === "reports"){
+    content.innerHTML = `
+      <h2>Reports</h2>
+      <button>Generate Report Cards</button>
+    `;
+  }
+
+  // ===== Settings =====
+  else if(section === "settings"){
+    content.innerHTML = `
+      <h2>System Settings</h2>
+      <input placeholder="School Name">
+      <input placeholder="Academic Year">
+      <button>Save Settings</button>
+    `;
+  }
+
+}
+
+// Logout function: returns to index.html
+function logout(){
+  window.location.href="index.html";
+}
+</script>
+
+</body>
+</html>

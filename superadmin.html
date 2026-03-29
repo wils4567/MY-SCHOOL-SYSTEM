@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Admin Dashboard - Midland Junior School</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* {margin:0; padding:0; box-sizing:border-box;}
+body {font-family:'Poppins',sans-serif; background:#0f172a; color:#e2e8f0;}
+.sidebar {width:270px; height:100vh; background:#1e293b; position:fixed; top:0; left:0; padding-top:20px;}
+.sidebar button {width:90%; margin:8px auto; display:block; padding:10px; background:#3b82f6; color:white; border:none; cursor:pointer; border-radius:6px; text-align:left;}
+.sidebar button:hover {background:#2563eb;}
+.main {margin-left:280px; padding:30px;}
+h1 {text-align:center; margin-bottom:30px; color:#facc15;}
+.content {background:#1e293b; padding:20px; border-radius:10px;}
+input, select {padding:8px; margin:5px 0; width:95%; display:block;}
+table {width:100%; border-collapse: collapse; margin-top:15px;}
+th, td {border:1px solid #374151; padding:8px; text-align:center;}
+th {background:#3b82f6; color:white;}
+button.small {padding:5px 10px; margin:2px; background:#ef4444; cursor:pointer; border:none;}
+button.small:hover {background:#dc2626;}
+.footer {text-align:center; padding:15px; margin-top:20px; background:#020617;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <button onclick="showSection('settingsRoles')">Settings / Edit Roles</button>
+  <button onclick="showSection('blockAccounts')">Block Accounts</button>
+  <button onclick="showSection('addAdmins')">Add Admins</button>
+  <button onclick="showSection('gradeBoundaries')">Grade Boundaries</button>
+  <button onclick="showSection('topPerformers')">Top Performers & Marks Analysis</button>
+  <hr style="border-color:#374151; width:90%; margin:10px auto;">
+  <button onclick="showSection('addStudent')">Add / Delete Students</button>
+  <button onclick="showSection('viewTeachers')">View Teachers & Subjects</button>
+</div>
+
+<div class="main">
+  <h1>Welcome Super Admin</h1>
+
+  <!-- Add / Delete Students -->
+  <div id="addStudent" class="content" style="display:none;">
+    <h2>Add / Delete Student</h2>
+    <label>Student Name</label>
+    <input id="studentName" placeholder="Enter student full name">
+    <label>Class</label>
+    <select id="studentClass" onchange="updateSubjects()">
+      <option value="">Select Class</option>
+      <option value="P4">P4</option>
+      <option value="P5">P5</option>
+      <option value="P6">P6</option>
+      <option value="P7">P7</option>
+      <option value="P1">P1</option>
+      <option value="P2">P2</option>
+      <option value="P3">P3</option>
+    </select>
+    <div id="subjectsDiv"></div>
+    <button onclick="addStudent()">Add Student</button>
+    <h3>Existing Students</h3>
+    <table id="studentTable">
+      <thead>
+        <tr><th>Name</th><th>Class</th><th>Subjects & Marks</th><th>Action</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- View Teachers & Subjects -->
+  <div id="viewTeachers" class="content" style="display:none;">
+    <h2>Teachers & Subjects</h2>
+    <table id="teacherTable">
+      <thead>
+        <tr><th>Name</th><th>Class</th><th>Subjects</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Settings / Edit Roles -->
+  <div id="settingsRoles" class="content" style="display:none;">
+    <h2>Edit Roles</h2>
+    <table id="userRolesTable">
+      <thead>
+        <tr><th>Username</th><th>Current Role</th><th>Assign Role</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Block Accounts -->
+  <div id="blockAccounts" class="content" style="display:none;">
+    <h2>Block / Unblock Accounts</h2>
+    <table id="blockAccountsTable">
+      <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Add Admins -->
+  <div id="addAdmins" class="content" style="display:none;">
+    <h2>Add Admin</h2>
+    <label>Admin Username</label>
+    <input id="adminUsername" placeholder="Enter admin username">
+    <label>Password</label>
+    <input id="adminPassword" type="password" placeholder="Enter password">
+    <button onclick="addAdmin()">Add Admin</button>
+    <h3>Existing Admins</h3>
+    <table id="adminTable">
+      <thead><tr><th>Username</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Grade Boundaries -->
+  <div id="gradeBoundaries" class="content" style="display:none;">
+    <h2>Set Grade / Division Boundaries</h2>
+    <label>Div 1 (>=)</label>
+    <input id="div1" type="number">
+    <label>Div 2 (>=)</label>
+    <input id="div2" type="number">
+    <label>Div 3 (>=)</label>
+    <input id="div3" type="number">
+    <label>Div 4 (>=)</label>
+    <input id="div4" type="number">
+    <label>U (< Div4)</label>
+    <input id="divU" type="number" disabled value="0">
+    <button onclick="saveDivisions()">Save Boundaries</button>
+  </div>
+
+  <!-- Top Performers & Marks Analysis -->
+  <div id="topPerformers" class="content" style="display:none;">
+    <h2>Top Performers & Marks Analysis</h2>
+    <label>Select Class</label>
+    <select id="analysisClass" onchange="showClassAnalysis()">
+      <option value="">Select Class</option>
+      <option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option>
+      <option value="P4">P4</option><option value="P5">P5</option><option value="P6">P6</option><option value="P7">P7</option>
+    </select>
+    <div id="analysisResults"></div>
+  </div>
+
+</div>
+
+<div class="footer">© 2026 Midland Junior School - Uganda</div>
+
+<script>
+// ===== Simulated Databases =====
+let students = [];
+let teachers = [
+  {name:"John Doe", class:"P4", subjects:["MATHEMATICS","SCIENCE","ENGLISH","SST"]},
+  {name:"Jane Smith", class:"P1", subjects:["ENGLISH","LITERACY1","LITERACY2","READING","LUGANDA"]}
+];
+let users = [
+  {username:"teacher1", role:"teacher", active:true},
+  {username:"guest1", role:"guest", active:true}
+];
+let admins = [
+  {username:"superadmin"}
+];
+let divisions = {div1:75, div2:65, div3:50, div4:40, divU:0};
+
+// ===== Navigation Function =====
+function showSection(sectionId){
+  document.querySelectorAll('.content').forEach(div=>div.style.display='none');
+  document.getElementById(sectionId).style.display='block';
+}
+
+// ===== Add / Delete Students =====
+const subjectsByClass = {
+  "P4":["MATHEMATICS","SCIENCE","ENGLISH","SST"],
+  "P5":["MATHEMATICS","SCIENCE","ENGLISH","SST"],
+  "P6":["MATHEMATICS","SCIENCE","ENGLISH","SST"],
+  "P7":["MATHEMATICS","SCIENCE","ENGLISH","SST"],
+  "P1":["ENGLISH","LITERACY1","LITERACY2","READING","LUGANDA"],
+  "P2":["ENGLISH","LITERACY1","LITERACY2","READING","LUGANDA"],
+  "P3":["ENGLISH","LITERACY1","LITERACY2","READING","LUGANDA"]
+};
+
+function updateSubjects(){
+  const cls = document.getElementById('studentClass').value;
+  const div = document.getElementById('subjectsDiv');
+  div.innerHTML = '';
+  if(!cls) return;
+  subjectsByClass[cls].forEach(sub=>{
+    div.innerHTML += `<label>${sub}</label><input placeholder="Marks for ${sub}" id="marks_${sub}">`;
+  });
+}
+
+function addStudent(){
+  const name = document.getElementById('studentName').value;
+  const cls = document.getElementById('studentClass').value;
+  if(!name || !cls){ alert("Enter name and class"); return; }
+  const subjects = {};
+  subjectsByClass[cls].forEach(sub=>{
+    const mark = document.getElementById(`marks_${sub}`).value;
+    subjects[sub] = parseFloat(mark) || 0;
+  });
+  students.push({name, class:cls, subjects});
+  alert(`Student ${name} added successfully!`);
+  document.getElementById('studentName').value='';
+  document.getElementById('studentClass').value='';
+  document.getElementById('subjectsDiv').innerHTML='';
+  updateStudentTable();
+}
+
+function updateStudentTable(){
+  const tbody = document.querySelector('#studentTable tbody');
+  tbody.innerHTML = '';
+  students.forEach((s,i)=>{
+    const marksText = Object.entries(s.subjects).map(([sub,mark])=>`${sub}:${mark}`).join(', ');
+    tbody.innerHTML += `<tr>
+      <td>${s.name}</td>
+      <td>${s.class}</td>
+      <td>${marksText}</td>
+      <td><button class="small" onclick="deleteStudent(${i})">Delete</button></td>
+    </tr>`;
+  });
+}
+
+// ===== View Teachers & Subjects =====
+function updateTeacherTable(){
+  const tbody = document.querySelector('#teacherTable tbody');
+  tbody.innerHTML='';
+  teachers.forEach(t=>{
+    tbody.innerHTML += `<tr><td>${t.name}</td><td>${t.class}</td><td>${t.subjects.join(", ")}</td></tr>`;
+  });
+}
+updateTeacherTable();
+
+// ===== Settings / Edit Roles =====
+function updateUserRolesTable(){
+  const tbody = document.querySelector('#userRolesTable tbody');
+  tbody.innerHTML='';
+  users.forEach((u,i)=>{
+    tbody.innerHTML += `<tr>
+      <td>${u.username}</td>
+      <td>${u.role}</td>
+      <td>
+        <select id="roleSelect_${i}">
+          <option value="teacher" ${u.role==='teacher'?'selected':''}>Teacher</option>
+          <option value="guest" ${u.role==='guest'?'selected':''}>Guest</option>
+          <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+        </select>
+        <button onclick="assignRole(${i})">Save Role</button>
+      </td>
+    </tr>`;
+  });
+}
+updateUserRolesTable();
+
+function assignRole(i){
+  const newRole = document.getElementById(`roleSelect_${i}`).value;
+  users[i].role = newRole;
+  alert(`Role updated for ${users[i].username} to ${newRole}`);
+}
+
+// ===== Block Accounts =====
+function updateBlockAccountsTable(){
+  const tbody = document.querySelector('#blockAccountsTable tbody');
+  tbody.innerHTML='';
+  users.forEach((u,i)=>{
+    tbody.innerHTML += `<tr>
+      <td>${u.username}</td>
+      <td>${u.role}</td>
+      <td>${u.active ? 'Active' : 'Blocked'}</td>
+      <td><button class="small" onclick="toggleAccount(${i})">${u.active ? 'Block' : 'Unblock'}</button></td>
+    </tr>`;
+  });
+}
+updateBlockAccountsTable();
+
+function toggleAccount(i){
+  users[i].active = !users[i].active;
+  updateBlockAccountsTable();
+}
+
+// ===== Add Admins =====
+function addAdmin(){
+  const uname = document.getElementById('adminUsername').value;
+  const pass = document.getElementById('adminPassword').value;
+  if(!uname || !pass){alert("Enter username and password"); return;}
+  admins.push({username:uname});
+  alert(`Admin ${uname} added!`);
+  document.getElementById('adminUsername').value='';
+  document.getElementById('adminPassword').value='';
+  updateAdminTable();
+}
+function updateAdminTable(){
+  const tbody = document.querySelector('#adminTable tbody');
+  tbody.innerHTML='';
+  admins.forEach(a=>{
+    tbody.innerHTML += `<tr><td>${a.username}</td></tr>`;
+  });
+}
+updateAdminTable();
+
+// ===== Grade Boundaries =====
+function saveDivisions(){
+  divisions.div1 = parseFloat(document.getElementById('div1').value) || 75;
+  divisions.div2 = parseFloat(document.getElementById('div2').value) || 65;
+  divisions.div3 = parseFloat(document.getElementById('div3').value) || 50;
+  divisions.div4 = parseFloat(document.getElementById('div4').value) || 40;
+  alert("Grade boundaries saved!");
+}
+
+// ===== Top Performers & Marks Analysis =====
+function showClassAnalysis(){
+  const cls = document.getElementById('analysisClass').value;
+  if(!cls){document.getElementById('analysisResults').innerHTML=''; return;}
+  const classStudents = students.filter(s=>s.class===cls);
+  if(classStudents.length===0){document.getElementById('analysisResults').innerHTML='No students in this class'; return;}
+
+  // Calculate totals & aggregates
+  classStudents.forEach(s=>{
+    s.total = Object.values(s.subjects).reduce((a,b)=>a+b,0);
+    s.aggregate = Math.round(s.total / Object.keys(s.subjects).length);
+  });
+
+  // Sort by aggregate descending for top performers
+  const sorted = [...classStudents].sort((a,b)=>b.aggregate-a.aggregate);
+  const top2 = sorted.slice(0,2);
+
+  // Count divisions and marks
+  let divCounts = {div1:0,div2:0,div3:0,div4:0,u:0};
+  let marksCounts = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+  classStudents.forEach(s=>{
+    const ag = s.aggregate;
+    if(ag>=divisions.div1) divCounts.div1++;
+    else if(ag>=divisions.div2) divCounts.div2++;
+    else if(ag>=divisions.div3) divCounts.div3++;
+    else if(ag>=divisions.div4) divCounts.div4++;
+    else divCounts.u++;
+    Object.values(s.subjects).forEach(m=>{
+      const mark = Math.min(9, Math.max(1, Math.floor(m/10)+1));
+      marksCounts[mark]++;
+    });
+  });
+
+  // Display results
+  let html = `<h3>Top 2 Performers</h3><ol>`;
+  top2.forEach(s=>html+=`<li>${s.name} - Aggregate: ${s.aggregate} - % ${(s.aggregate*100/100).toFixed(2)}%</li>`);
+  html += `</ol><h3>Division Counts</h3><p>Div1: ${divCounts.div1}, Div2: ${divCounts.div2}, Div3: ${divCounts.div3}, Div4: ${divCounts.div4}, U: ${divCounts.u}</p>`;
+  html += `<h3>Number of pupils per mark (1-9)</h3><p>${Object.entries(marksCounts).map(([k,v])=>`${k}:${v}`).join(', ')}</p>`;
+  document.getElementById('analysisResults').innerHTML = html;
+}
+</script>
+</body>
+</html>

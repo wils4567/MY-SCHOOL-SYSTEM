@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard - Midland Junior School</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Poppins', sans-serif; background:#0f172a; color:#e2e8f0; display:flex; flex-direction:column; min-height:100vh; }
+
+/* Navbar */
+.navbar { display:flex; justify-content:space-between; align-items:center; padding:15px 20px; background:#020617; position:fixed; top:0; left:0; width:100%; z-index:10; }
+.logo { font-weight:700; color:#facc15; }
+.nav-links a { text-decoration:none; color:#94a3b8; cursor:pointer; }
+.nav-links a:hover { color:white; }
+
+/* Layout */
+.container { display:flex; flex:1; margin-top:60px; } /* offset for navbar */
+.sidebar {
+  width:220px;
+  background:#1e293b;
+  display:flex;
+  flex-direction:column;
+  padding-top:20px;
+  height:calc(100vh - 60px);
+  position:fixed;
+}
+.sidebar button {
+  padding:15px 20px;
+  text-align:left;
+  border:none;
+  background:none;
+  color:#e2e8f0;
+  cursor:pointer;
+  font-weight:500;
+  width:100%;
+  transition:0.3s;
+}
+.sidebar button:hover { background:#2563eb; }
+
+.main-content {
+  margin-left:220px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  padding:40px;
+  min-height:calc(100vh - 60px); /* fill space below navbar */
+}
+
+/* Boxes */
+.box { background:#1e293b; padding:20px; border-radius:8px; width:100%; max-width:900px; text-align:center; margin-bottom:20px; }
+input, select { padding:10px; width:90%; margin-bottom:10px; display:block; margin-left:auto; margin-right:auto; border-radius:6px; border:none; }
+button.submit-btn { background:#1e3a8a; color:white; padding:10px 20px; border:none; border-radius:6px; cursor:pointer; }
+button.submit-btn:hover { background:#2563eb; }
+
+.class-table { width:100%; border-collapse:collapse; margin-top:10px; }
+.class-table th, .class-table td { border:1px solid #94a3b8; padding:8px; text-align:center; }
+.class-table th { background:#0f172a; color:#facc15; }
+
+/* Footer */
+.footer { text-align:center; padding:15px; background:#020617; margin-top:auto; width:100%; position:relative; }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+  <div class="logo">Midland Junior School</div>
+  <div class="nav-links">
+    <a onclick="logout()">Logout</a>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <button onclick="showAddMarks()">Add Pupil's Marks</button>
+    <button onclick="showAnalysis()">View Analysis</button>
+    <button onclick="downloadTemplate()">Download Excel Template</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="box" id="teacher-info"></div>
+    <div class="box" id="content-area"></div>
+  </div>
+</div>
+
+<div class="footer">© 2026 Midland Junior School - Uganda</div>
+
+<script>
+// ===== Teacher Info =====
+let currentTeacher = { fullname:"Mrs. Namutebi", classTeaching:"", role:"teacher" };
+let marksDB = [];
+const lowerPrimary = ['ENGLISH','LITERACY 1','LITERACY 2','READING','LUGANDA'];
+const upperPrimary = ['MATHEMATICS','SCIENCE','ENGLISH','SST'];
+
+// Display teacher name centered
+document.getElementById('teacher-info').innerHTML = `<h2>Welcome, ${currentTeacher.fullname}</h2>`;
+
+// ===== Sidebar Functions =====
+function showAddMarks(){
+  const html = `
+    <h3>Add Pupil's Marks</h3>
+    <label>Select Class:</label>
+    <select id="class-select" onchange="loadSubjects()">
+      <option value="">--Choose Class--</option>
+      <option value="P1">P1</option>
+      <option value="P2">P2</option>
+      <option value="P3">P3</option>
+      <option value="P4">P4</option>
+      <option value="P5">P5</option>
+      <option value="P6">P6</option>
+      <option value="P7">P7</option>
+    </select>
+
+    <div id="marks-entry" style="display:none; margin-top:20px;">
+      <input type="text" id="student-name" placeholder="Pupil's Name">
+      <div id="subject-inputs"></div>
+      <button class="submit-btn" onclick="submitMarks()">Submit Marks</button>
+    </div>
+    <div id="marks-display"></div>
+  `;
+  document.getElementById('content-area').innerHTML = html;
+}
+
+function showAnalysis(){
+  let html='<h3>Class Marks Analysis</h3>';
+  if(marksDB.length===0){ html+='<p>No marks recorded yet.</p>'; }
+  else{
+    const classes = [...new Set(marksDB.map(m=>m.classTeaching))];
+    classes.forEach(cls=>{
+      html+=`<h4>Class ${cls}</h4><table class="class-table"><tr><th>Subject</th><th>Average</th></tr>`;
+      let subjects = (['P1','P2','P3'].includes(cls))?lowerPrimary:upperPrimary;
+      subjects.forEach(sub=>{
+        let filtered = marksDB.filter(m=>m.classTeaching===cls && m.subject===sub);
+        if(filtered.length>0){
+          let avg = (filtered.reduce((sum,m)=>sum+m.marks,0)/filtered.length).toFixed(2);
+          html+=`<tr><td>${sub}</td><td>${avg}</td></tr>`;
+        } else { html+=`<tr><td>${sub}</td><td>--</td></tr>`; }
+      });
+      html+='</table>';
+    });
+  }
+  document.getElementById('content-area').innerHTML = html;
+}
+
+function downloadTemplate(){
+  let csv = 'Student Name,Class,';
+  let subjects = upperPrimary.concat(lowerPrimary);
+  csv += subjects.join(',') + '\n';
+  const blob = new Blob([csv], { type:'text/csv' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'marks_template.csv';
+  link.click();
+}
+
+// ===== Load Subjects for Add Marks =====
+function loadSubjects(){
+  const classSelected = document.getElementById('class-select').value;
+  currentTeacher.classTeaching = classSelected;
+  const entryDiv = document.getElementById('marks-entry');
+  if(!classSelected){ entryDiv.style.display='none'; return; }
+
+  let subjects = (['P1','P2','P3'].includes(classSelected))?lowerPrimary:upperPrimary;
+  let html='';
+  subjects.forEach(sub=>{ html+=`<label>${sub}:</label><input type="number" id="sub-${sub}" placeholder="Marks">`; });
+  document.getElementById('subject-inputs').innerHTML = html;
+  entryDiv.style.display='block';
+}
+
+// ===== Submit Marks =====
+function submitMarks(){
+  const student = document.getElementById('student-name').value;
+  if(!student){ alert("Enter pupil's name"); return; }
+
+  let subjects = (['P1','P2','P3'].includes(currentTeacher.classTeaching))?lowerPrimary:upperPrimary;
+  subjects.forEach(sub=>{
+    const val = document.getElementById(`sub-${sub}`).value;
+    if(val!==''){ marksDB.push({student, classTeaching:currentTeacher.classTeaching, subject:sub, marks:parseInt(val), teacher:currentTeacher.fullname}); }
+  });
+
+  alert("Marks saved successfully!");
+  renderMarks(currentTeacher.classTeaching);
+
+  document.getElementById('student-name').value='';
+  subjects.forEach(sub=>document.getElementById(`sub-${sub}`).value='');
+}
+
+// ===== Render Marks Table =====
+function renderMarks(classFilter){
+  let filtered = marksDB.filter(m=>m.classTeaching===classFilter);
+  let html='';
+  if(filtered.length===0){ html="<p>No marks yet for this class.</p>"; }
+  else{
+    html='<table class="class-table"><tr><th>Student</th><th>Class</th><th>Subject</th><th>Marks</th><th>Teacher</th></tr>';
+    filtered.forEach(m=>{ html+=`<tr><td>${m.student}</td><td>${m.classTeaching}</td><td>${m.subject}</td><td>${m.marks}</td><td>${m.teacher}</td></tr>`; });
+    html+='</table>';
+  }
+  document.getElementById('marks-display').innerHTML = html;
+}
+
+// ===== Logout =====
+function logout(){ if(confirm("Logout?")) window.location.href='index.html'; }
+
+</script>
+</body>
+</html>
